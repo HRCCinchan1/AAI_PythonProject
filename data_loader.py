@@ -74,3 +74,25 @@ def clean_chunk(df: pd.DataFrame) -> pd.DataFrame:
 
     return cleaned
 
+def stream_flight_chunks(file_paths: tuple[Path, ...] = DATA_FILESchunk_size: int = CHUNK_SIZE,
+):
+    """
+    Generator that yields cleaned DataFrame chunks across multiple zip files.
+    """
+    for file_path in file_paths:
+        verify_file_exists(file_path)
+
+        try:
+            reader = pd.read_csv(
+                file_path,
+                compression="zip",
+                chunksize=chunk_size,
+                low_memory=False,
+            )
+            for raw_chunk in reader:
+                yield clean_chunk(raw_chunk)
+        except Exception as exc:
+            raise RuntimeError(
+                f"Failed while reading or cleaning '{file_path}': {exc}"
+            ) from exc
+
