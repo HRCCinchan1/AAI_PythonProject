@@ -18,25 +18,39 @@ DATA_FILES: tuple[Path, ...] = tuple(
 
 # List (mutable) of numeric columns to clean across chunks
 NUMERIC_COLUMNS: list[str] = [
+    "CRS_DEP_TIME",
+    "DEP_TIME",
+    "CRS_ARR_TIME",
+    "ARR_TIME",
     "DEP_DELAY",
     "ARR_DELAY",
+    "DEP_DEL15",
+    "ARR_DEL15",
+    "CANCELLED",
+    "DIVERTED",
     "DISTANCE",
-    "AIR_TIME",
+    "CARRIER_DELAY",
+    "WEATHER_DELAY",
+    "NAS_DELAY",
+    "SECURITY_DELAY",
+    "LATE_AIRCRAFT_DELAY",
 ]
 
 AIRLINE_COL: str = "OP_UNIQUE_CARRIER"
 CHUNK_SIZE: int = 100_000
 
+
 def verify_file_exists(file_path: Path) -> None:
     """
-    Checks that the given path points to an existing file before any reading or decompression begins.
-    
     Input:
         file_path (Path): Path to a zip archive on disk.
 
     Output:
-        Raises FileNotFoundError if the file does not exist.
+        None. Raises FileNotFoundError if the file does not exist.
 
+    Purpose:
+        Checks that the given path points to an existing file before any
+        reading or decompression begins.
     """
     path_obj = Path(file_path)
     if not path_obj.is_file():
@@ -45,13 +59,22 @@ def verify_file_exists(file_path: Path) -> None:
             "Check that 'data/raw/2025_XX.zip' exists and matches your working directory."
         )
 
+
 def clean_chunk(df: pd.DataFrame) -> pd.DataFrame:
     """
-    Clean a single flight DataFrame chunk.
+    Input:
+        df (pd.DataFrame): A single raw DataFrame chunk read from a flight CSV.
 
-    Validates that required columns exist, coerces numeric delay/flight fields
-    into numeric types (turning invalid strings into NaN), and removes rows
-    missing an airline code.
+    Output:
+        pd.DataFrame: A cleaned copy of the chunk with numeric columns coerced
+        and rows missing an airline code removed. Raises ValueError if required
+        columns are missing.
+
+    Purpose:
+        Verifies required columns exist, converts configured numeric columns
+        with pd.to_numeric(..., errors="coerce") so invalid values or blank
+        fields (such as cancelled flight delays or unset delay causes) become NaN,
+        and drops rows missing an airline identifier.
     """
     required_cols = [AIRLINE_COL, *NUMERIC_COLUMNS]
     missing_cols = [col for col in required_cols if col not in df.columns]
@@ -63,8 +86,8 @@ def clean_chunk(df: pd.DataFrame) -> pd.DataFrame:
     cleaned = df.copy()
 
     # Coerce invalid values (e.g., stray text) to NaN rather than failing mid-stream.
-    # Legitimate blanks in delay/air-time columns (such as cancelled or diverted flights)
-    # also stay as NaN so downstream analysis can handle them intentionally.
+    # Legitimate blanks in delay/time/cause columns (such as cancelled or diverted flights,
+    # or flights with no delay cause) stay as NaN so downstream analysis handles them cleanly.
     for col in NUMERIC_COLUMNS:
         cleaned[col] = pd.to_numeric(cleaned[col], errors="coerce")
 
@@ -74,10 +97,25 @@ def clean_chunk(df: pd.DataFrame) -> pd.DataFrame:
 
     return cleaned
 
-def stream_flight_chunks(file_paths: tuple[Path, ...] = DATA_FILESchunk_size: int = CHUNK_SIZE,
+
+def stream_flight_chunks(
+    file_paths: tuple[Path, ...] = DATA_FILES,
+    chunk_size: int = CHUNK_SIZE,
 ):
     """
-    Generator that yields cleaned DataFrame chunks across multiple zip files.
+    Input:
+        file_paths (tuple[Path, ...]): Tuple of zip archive paths to process.
+        chunk_size (int): Number of rows to read per chunk.
+
+    Output:
+        Generator yielding cleaned pandas DataFrame chunks one at a time.
+        Raises RuntimeError if reading or cleaning a file fails.
+
+    Purpose:
+        Iterates over each zip file, verifies it exists, reads it in chunks via
+        pd.read_csv(..., compression="zip", chunksize=..., low_memory=False),
+        cleans each chunk with clean_chunk(), and yields the result while
+        wrapping read/cleaning errors in a clear RuntimeError.
     """
     for file_path in file_paths:
         verify_file_exists(file_path)
@@ -95,6 +133,7 @@ def stream_flight_chunks(file_paths: tuple[Path, ...] = DATA_FILESchunk_size: in
             raise RuntimeError(
                 f"Failed while reading or cleaning '{file_path}': {exc}"
             ) from exc
+
 
 if __name__ == "__main__":
     gen = stream_flight_chunks()
