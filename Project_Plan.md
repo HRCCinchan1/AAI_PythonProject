@@ -141,7 +141,7 @@ Notes:
 
 ---
 
-## Part E — Who owns what
+## Part E — Plan
 
 | File | Owner | What goes in it |
 |---|---|---|
@@ -154,22 +154,6 @@ Notes:
 | Video | Both | 3–4 min pitch + live demo |
 
 Every `.py` file needs: a header docstring at the top, docstrings for every class/function, meaningful comments, and an `if __name__ == "__main__":` block.
-
----
-
-## Part F — Schedule
-
-| Date | Task | Who |
-|---|---|---|
-| Now – Dec 6 | Start `DelayPatterns` class + charts | Ryan |
-| Dec 7 | Start `data_loader.py` | Cinchan |
-| Dec 8–9 | Finish `data_loader.py`; build `AirlineCarrier` class | Cinchan |
-| Dec 10–11 | Finish `DelayPatterns`: ranking with `sorted()` + `lambda`, seasonal & cause analysis, charts | Ryan (+ Cinchan) |
-| Dec 12 | Connect everything in `main.ipynb`; write 2+ pytest tests; run `python -m pytest` | Both |
-| Dec 13 | Finish README; clone into a fresh folder and follow README exactly to test | Both |
-| Dec 14 | Record video (1–2 min pitch + 2 min live demo, **no slides/screenshots**); upload to YouTube as **Unlisted**; add link to README | Both |
-| Dec 15 | Final checklist (below) → one of us submits the repo link on Canvas | Both |
-| Dec 16 | Deadline — buffer only | — |
 
 ---
 
