@@ -36,7 +36,7 @@ def verify_file_exists(file_path: Path) -> None:
 
     Output:
         Raises FileNotFoundError if the file does not exist.
-        
+
     """
     path_obj = Path(file_path)
     if not path_obj.is_file():
@@ -44,3 +44,33 @@ def verify_file_exists(file_path: Path) -> None:
             f"Required data file not found: '{path_obj}'. "
             "Check that 'data/raw/2025_XX.zip' exists and matches your working directory."
         )
+
+def clean_chunk(df: pd.DataFrame) -> pd.DataFrame:
+    """
+    Clean a single flight DataFrame chunk.
+
+    Validates that required columns exist, coerces numeric delay/flight fields
+    into numeric types (turning invalid strings into NaN), and removes rows
+    missing an airline code.
+    """
+    required_cols = [AIRLINE_COL, *NUMERIC_COLUMNS]
+    missing_cols = [col for col in required_cols if col not in df.columns]
+    if missing_cols:
+        raise ValueError(
+            f"Chunk is missing required column(s): {', '.join(missing_cols)}"
+        )
+
+    cleaned = df.copy()
+
+    # Coerce invalid values (e.g., stray text) to NaN rather than failing mid-stream.
+    # Legitimate blanks in delay/air-time columns (such as cancelled or diverted flights)
+    # also stay as NaN so downstream analysis can handle them intentionally.
+    for col in NUMERIC_COLUMNS:
+        cleaned[col] = pd.to_numeric(cleaned[col], errors="coerce")
+
+    # A flight record without an airline code cannot be attributed to a carrier
+    if AIRLINE_COL in cleaned.columns:
+        cleaned = cleaned.dropna(subset=[AIRLINE_COL])
+
+    return cleaned
+
