@@ -146,10 +146,12 @@ Notes:
 | File | Owner | What goes in it |
 |---|---|---|
 | `data_loader.py` | Cinchan | File-exists check (`os`/`pathlib`), chunk generator (`yield`), cleaning, exception handling |
+
 | `airline_carrier.py` | Cinchan | `AirlineCarrier` class — one airline's flights and stats, `__str__` + one operator overload |
 | `delay_patterns.py` | Ryan | `DelayPatterns` class — holds `AirlineCarrier` objects (composition), rankings, seasonal/cause analysis, matplotlib charts |
-| `main.ipynb` | Both | Runs the full program (coordinate edits) |
-| `tests/test_analyzer.py` | Both | 2+ pytest tests |
+
+| `main.ipynb` | Both | Check if full program (coordinate edits) runs |
+| `tests/test_analyzer.py` | Both | 2+ pytest tests - each 1 test |
 | `README.md` | Both | Final documentation |
 | Video | Both | 3–4 min pitch + live demo |
 
