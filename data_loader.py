@@ -96,3 +96,8 @@ def stream_flight_chunks(file_paths: tuple[Path, ...] = DATA_FILESchunk_size: in
                 f"Failed while reading or cleaning '{file_path}': {exc}"
             ) from exc
 
+if __name__ == "__main__":
+    gen = stream_flight_chunks()
+    first_chunk = next(gen)
+    print("First chunk shape:", first_chunk.shape)
+    print(first_chunk.head())
