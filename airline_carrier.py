@@ -140,3 +140,98 @@ class CarrierStats:
                 month_on_time = int((month_group["ARR_DEL15"] == 0).sum())
                 self.monthly_counts[month_key][0] += month_completed
                 self.monthly_counts[month_key][1] += month_on_time
+
+    def on_time_percentage(self) -> float:
+        """
+        Input:
+            None.
+
+        Output:
+            float: Percentage of completed flights that arrived on time
+                (0.0 to 100.0).
+
+        Edge cases & Purpose:
+            Divides self.on_time by self.completed and multiplies by 100. If
+            self.completed is 0, returns 0.0 to avoid division by zero.
+        """
+        if self.completed == 0:
+            return 0.0
+        return (self.on_time / self.completed) * 100
+
+    def average_arrival_delay(self) -> float:
+        """
+        Input:
+            None.
+
+        Output:
+            float: Mean arrival delay across recorded completed flights.
+
+        Edge cases & Purpose: 
+            Divides self.arrival_delay_sum by self.arrival_delay_count. If
+            self.arrival_delay_count is 0, returns 0.0 to avoid division by
+            zero.
+        """
+        if self.arrival_delay_count == 0:
+            return 0.0
+        return self.arrival_delay_sum / self.arrival_delay_count
+
+    def delay_cause_totals(self) -> dict[str, float]:
+        """
+        Input:
+            None.
+
+        Output:
+            dict[str, float]: Shallow copy mapping each delay cause column to its
+                accumulated total.
+
+        Edge cases & Purpose:
+            Returns a new dict via dict(self.cause_totals) so callers cannot
+            mutate internal state directly. If no delay-cause values were added,
+            returns each cause mapped to 0.
+        """
+        return dict(self.cause_totals)
+
+    def monthly_on_time(self) -> dict[int, float]:
+        """
+        Input:
+            None.
+
+        Output:
+            dict[int, float]: Mapping of month number to on-time percentage
+                for months with at least one completed flight.
+
+        Edge cases & Purpose:
+            Uses a dictionary comprehension over self.monthly_counts (where
+            values are [completed, on_time]) and skips any month whose
+            completed count is 0 to prevent division by zero. Returns an empty
+            dict if no monthly counts have been recorded.
+        """
+        return {
+            month: (counts[1] / counts[0]) * 100
+            for month, counts in self.monthly_counts.items()
+            if counts[0] > 0
+        }
+
+    def summary(self) -> tuple[str, int, float, float]:
+        """
+        Input:
+            None.
+
+        Output:
+            tuple[str, int, float, float]: Tuple of (carrier_code,
+                total_flights, on_time_percentage, average_arrival_delay)
+                with percentages and delays rounded to 2 decimal places.
+
+        Edge cases & Purpose:
+            Delegates to on_time_percentage() and average_arrival_delay(), so
+            zero-flight or zero-delay edge cases safely become 0.0 rather than
+            raising ZeroDivisionError.
+        """
+        return (
+            self.carrier_code,
+            self.total_flights,
+            round(self.on_time_percentage(), 2),
+            round(self.average_arrival_delay(), 2),
+        )
+
+        
