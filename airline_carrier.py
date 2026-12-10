@@ -234,4 +234,59 @@ class CarrierStats:
             round(self.average_arrival_delay(), 2),
         )
 
-        
+    def __str__(self) -> str:
+        """
+        Purpose:
+            Formats self.carrier_code, self.total_flights (with comma
+            separators), self.on_time_percentage(), and
+            self.average_arrival_delay() into a readable summary string.
+
+        Input:
+            None.
+
+        Output:
+            str: Single-line summary of the carrier code, total flights,
+                on-time percentage, and average arrival delay.
+        """
+
+        return (
+            f"{self.carrier_code} | {self.total_flights:,} flights | "
+            f"{self.on_time_percentage():.2f}% on time | "
+            f"avg delay {self.average_arrival_delay():.2f} min"
+        )
+
+
+    def __len__(self) -> int:
+        """
+        Purpose:
+            Returns self.total_flights so len(carrier) works natively.
+
+        Input:
+            None.
+
+        Output:
+            int: Total number of flights recorded for this carrier.
+
+        """
+        return self.total_flights
+
+    def __lt__(self, other: object) -> bool:
+        """
+        Purpose:
+            Compares self.on_time_percentage() < other.on_time_percentage()
+            when other is an AirlineCarrier, enabling sorting and ordering
+            comparisons such as sorted(carriers).
+
+        Input:
+            other (object): Another object to compare against.
+
+        Output:
+            bool: True if this carrier's on-time percentage is strictly less
+                than other's; returns NotImplemented if other is not an
+                AirlineCarrier instance.
+
+        """
+        if not isinstance(other, AirlineCarrier):
+            return NotImplemented
+        return self.on_time_percentage() < other.on_time_percentage()
+    
