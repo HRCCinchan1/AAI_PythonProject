@@ -31,11 +31,10 @@ class CarrierStats:
 
     def __init__(self, carrier_code: str) -> None:
         """
-
         Purpose: Validates and normalizes the carrier code (stripped and uppercased) and
         initializes all numeric counters, cause totals, and monthly tracking
         structures to zero/empty defaults.
-        
+
         Input:
             carrier_code (str): Airline carrier identifier (e.g., "DL" or " aa ").
 
@@ -67,3 +66,77 @@ class CarrierStats:
 
         # Monthly breakdown: month (int) -> [completed, on_time]
         self.monthly_counts: dict[int, list[int]] = {}
+
+    def add_flights(self, chunk: pd.DataFrame) -> None:
+        """
+        Purpose:
+        Validates required columns, filters rows to self.carrier_code, updates
+        total/cancelled/diverted counts, isolates completed flights (excluding
+        cancelled and diverted flights), updates completed/on-time/delay stats,
+        accumulates delay causes, and updates monthly [completed, on_time]
+        counts.
+
+        Input:
+            chunk (pd.DataFrame): A DataFrame chunk of flight records (typically
+            yielded by stream_flight_chunks()).
+
+        Output:
+            None. Updates the carrier's flight counts, status counts, arrival
+            delay totals, delay cause totals, and monthly counts in place.
+            Raises KeyError if any required column is missing from chunk.
+
+        """
+        # 1. Check that all required columns exist in the chunk
+        missing_cols = [
+            col for col in REQUIRED_FLIGHT_COLUMNS if col not in chunk.columns
+        ]
+        if missing_cols:
+            raise KeyError(
+                f"Chunk is missing required column(s): {', '.join(missing_cols)}"
+            )
+
+        # 2. Keep only rows belonging to this airline (normalized to uppercase)
+        carrier_mask = (
+            chunk["OP_UNIQUE_CARRIER"].astype(str).str.strip().str.upper()
+            == self.carrier_code
+        )
+        carrier_rows = chunk.loc[carrier_mask]
+        if carrier_rows.empty:
+            return
+
+        self.total_flights += len(carrier_rows)
+        self.cancelled += int((carrier_rows["CANCELLED"] == 1).sum())
+        self.diverted += int((carrier_rows["DIVERTED"] == 1).sum())
+
+        # 3. Completed flights are neither cancelled nor diverted.
+        # Cancelled and diverted flights have NaN in ARR_DEL15 and ARR_DELAY,
+        # which is the reason for excluding them before computing arrival/delay metrics.
+        completed_mask = (carrier_rows["CANCELLED"] != 1) & (
+            carrier_rows["DIVERTED"] != 1
+        )
+        completed_rows = carrier_rows.loc[completed_mask]
+
+        self.completed += len(completed_rows)
+        self.on_time += int((completed_rows["ARR_DEL15"] == 0).sum())
+        self.arrival_delay_sum += float(completed_rows["ARR_DELAY"].sum())
+        self.arrival_delay_count += int(completed_rows["ARR_DELAY"].count())
+
+        # 4. Accumulate delay causes over completed rows.
+        # Cause columns are NaN when a flight had no delay or when that specific
+        # delay cause did not apply; .sum() skips NaN values automatically.
+        for cause in CAUSE_COLUMNS:
+            self.cause_totals[cause] += float(completed_rows[cause].sum())
+
+        # 5. Update monthly counts: month - [completed, on_time]
+        if not completed_rows.empty:
+            for month_val, month_group in completed_rows.groupby("MONTH"):
+                if pd.isna(month_val):
+                    continue
+                month_key = int(month_val)
+                if month_key not in self.monthly_counts:
+                    self.monthly_counts[month_key] = [0, 0]
+
+                month_completed = len(month_group)
+                month_on_time = int((month_group["ARR_DEL15"] == 0).sum())
+                self.monthly_counts[month_key][0] += month_completed
+                self.monthly_counts[month_key][1] += month_on_time
