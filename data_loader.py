@@ -42,15 +42,15 @@ CHUNK_SIZE: int = 100_000
 
 def verify_file_exists(file_path: Path) -> None:
     """
+    Purpose:
+        Checks that the given path points to an existing file before any
+        reading or decompression begins
+    
     Input:
         file_path (Path): Path to a zip archive on file
 
     Output:
         Raises FileNotFoundError if the file does not exist
-
-    Purpose:
-        Checks that the given path points to an existing file before any
-        reading or decompression begins
     """
     path_obj = Path(file_path)
     if not path_obj.is_file():
@@ -103,10 +103,17 @@ def stream_flight_chunks(
     chunk_size: int = CHUNK_SIZE,
 ):
 
-#The NaNs are expected. The delay-cause columns are only filled for flights delayed 15+ minutes; rows 0–3 were on time, and row 4 was delayed, so it has values. This matters for AirlineCarrier:
+#The NaNs are expected. The delay-cause columns are only filled for flights delayed 15+ minutes; rows 0–3 were on time, 
+# and row 4 was delayed, so it has values, which matters for AirlineCarrier. 
 #pandas .sum() skips NaN automatically, so the cause totals will still be correct
 
     """
+    Purpose:
+        Iterates over each zip file, verifies it exists, reads it in chunks via
+        pd.read_csv(..., compression="zip", chunksize=..., low_memory=False),
+        cleans each chunk with clean_chunk(), and yields the result while
+        wrapping read/cleaning errors in a clear RuntimeError.
+        
     Input:
         file_paths (tuple[Path, ...]): Tuple of zip archive paths to process.
         chunk_size (int): Number of rows to read per chunk.
@@ -114,12 +121,6 @@ def stream_flight_chunks(
     Output:
         Generator yielding cleaned pandas DataFrame chunks one at a time.
         Raises RuntimeError if reading or cleaning a file fails.
-
-    Purpose:
-        Iterates over each zip file, verifies it exists, reads it in chunks via
-        pd.read_csv(..., compression="zip", chunksize=..., low_memory=False),
-        cleans each chunk with clean_chunk(), and yields the result while
-        wrapping read/cleaning errors in a clear RuntimeError.
     """
     for file_path in file_paths:
         verify_file_exists(file_path)
