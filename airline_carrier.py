@@ -289,4 +289,34 @@ class CarrierStats:
         if not isinstance(other, AirlineCarrier):
             return NotImplemented
         return self.on_time_percentage() < other.on_time_percentage()
-    
+
+if __name__ == "__main__":
+    # 1. Import the chunk generator from data_loader.py
+    from data_loader import stream_flight_chunks
+
+    # 2. Instantiate carriers for AA and DL
+    aa = AirlineCarrier("AA")
+    dl = AirlineCarrier("DL")
+
+    # 3. Feed only the first 3 chunks to both carriers 
+    max_chunks = 3
+    for chunk_idx, chunk in enumerate(stream_flight_chunks(), start=1):
+        aa.add_flights(chunk)
+        dl.add_flights(chunk)
+        if chunk_idx >= max_chunks:
+            break
+
+    # 4. Print summaries, lengths, cause totals, monthly on-time %, and the sorted order
+    for carrier in (aa, dl):
+        print(carrier)
+        print("  len():", len(carrier))
+        print("  delay_cause_totals():", carrier.delay_cause_totals())
+        print("  monthly_on_time():", carrier.monthly_on_time())
+
+    print("sorted([aa, dl]):", [str(c) for c in sorted([aa, dl])])
+
+    # 5. Test invalid carrier_code handling 
+    try:
+        AirlineCarrier("")
+    except ValueError as exc:
+        print("Caught expected ValueError:", exc)
