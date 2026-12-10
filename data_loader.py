@@ -4,7 +4,7 @@ Project: Flight Delay and Airline Carrier Performance Analyzer
 Course: AAI 551
 Authors: Cinchan Harikrishna, Ryan Grigoletto
 Description: This file streams flight delay CSV files in chunks using a generator,
-validates file existence and required columns, coerces numeric columns,
+validates file existence and required columns, cleans numeric columns,
 and drops rows missing an airline identifier.
 """
 
@@ -43,14 +43,14 @@ CHUNK_SIZE: int = 100_000
 def verify_file_exists(file_path: Path) -> None:
     """
     Input:
-        file_path (Path): Path to a zip archive on disk.
+        file_path (Path): Path to a zip archive on file
 
     Output:
-        None. Raises FileNotFoundError if the file does not exist.
+        Raises FileNotFoundError if the file does not exist
 
     Purpose:
         Checks that the given path points to an existing file before any
-        reading or decompression begins.
+        reading or decompression begins
     """
     path_obj = Path(file_path)
     if not path_obj.is_file():
@@ -102,6 +102,10 @@ def stream_flight_chunks(
     file_paths: tuple[Path, ...] = DATA_FILES,
     chunk_size: int = CHUNK_SIZE,
 ):
+
+#The NaNs are expected. The delay-cause columns are only filled for flights delayed 15+ minutes; rows 0–3 were on time, and row 4 was delayed, so it has values. This matters for AirlineCarrier:
+#pandas .sum() skips NaN automatically, so the cause totals will still be correct
+
     """
     Input:
         file_paths (tuple[Path, ...]): Tuple of zip archive paths to process.
