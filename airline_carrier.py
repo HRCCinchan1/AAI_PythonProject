@@ -7,6 +7,7 @@ Description: Defines a tracker class that accumulates flight counts,
 cancellation/diversion totals, on-time performance, arrival delay sums,
 delay causes, and monthly metrics for a single airline carrier 
 """ 
+import pandas as pd
 
 CAUSE_COLUMNS: tuple[str, ...] = (
     "CARRIER_DELAY",
@@ -26,7 +27,7 @@ REQUIRED_FLIGHT_COLUMNS: tuple[str, ...] = (
     *CAUSE_COLUMNS,
 )
 
-class CarrierStats:
+class AirlineCarrier:
     """Tracks flight volume, delay totals, causes, and monthly stats for one carrier."""
 
     def __init__(self, carrier_code: str) -> None:
