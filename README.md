@@ -65,3 +65,33 @@ Cinchan Harikrishna ()
    ```
    python -m ipykernel install --user --name aai_pythonproject --display-name "Python 3.12 (AAI_PythonProject)"
    ```
+
+## Requirements Mapping
+
+Where each course requirement is met in the code.
+
+### Part 1 (all required)
+
+| # | Requirement | Where it is met |
+|---|---|---|
+| 1 | 2 meaningful classes with a relationship | `AirlineCarrier` (`airline_carrier.py`) tracks one airline's flights and stats. `DelayPatterns` (`delay_patterns.py`) analyzes all airlines. **Composition:** `DelayPatterns.add_flights()` creates and owns one `AirlineCarrier` per airline in its `carriers` dict. |
+| 2 | 2+ meaningful functions | `data_loader.py`: `verify_file_exists()`, `clean_chunk()`, `stream_flight_chunks()`. `delay_patterns.py`: `month_to_season()`, `compute_rates()`. |
+| 3 | 2+ advanced libraries | **pandas:** chunked `read_csv()` of the zip files, `groupby()` by month and carrier, summary tables. **numpy:** `DelayPatterns.cause_breakdown()` adds up cause minutes with `np.zeros` and `np.round`. **matplotlib:** `plot_carrier_ranking()`, `plot_monthly_trend()`, `plot_delay_causes()`. |
+| 4 | 2+ distinct exception cases | `FileNotFoundError` in `verify_file_exists()` for a missing data file. `ValueError` in `clean_chunk()` and `DelayPatterns.add_flights()` for missing columns, in `AirlineCarrier.__init__()` for an empty carrier code, and in `rank_carriers()` for no data or an unknown ranking. `KeyError` in `AirlineCarrier.add_flights()` for missing columns. `stream_flight_chunks()` wraps read or cleaning errors in a `RuntimeError`. |
+| 5 | 2+ functional pytest tests | `tests/test_analyzer.py`: carriers are ranked in the correct on-time order; cancelled flights are left out of the delay averages. Run with `python -m pytest`. |
+| 6 | Meaningful data I/O | `stream_flight_chunks()` reads the 12 monthly BTS zip files (`data/raw/2025_01.zip` to `2025_12.zip`) with `pd.read_csv(compression="zip", chunksize=...)`. |
+| 7 | 2+ loops and 2+ if statements | **Loops:** `stream_flight_chunks()` (each file, then each chunk), `DelayPatterns.add_flights()` (each month, then each carrier), `AirlineCarrier.add_flights()` (each delay cause). **If statements:** `month_to_season()`, `rank_carriers()`, `AirlineCarrier.on_time_percentage()`, `verify_file_exists()`. |
+| 8 | 2+ mutable and 2+ immutable types | **Mutable:** list `NUMERIC_COLUMNS` (`data_loader.py`); dicts `DelayPatterns.carriers` and `monthly_totals`; set per month in `DelayPatterns.month_carriers`. **Immutable:** tuples `DATA_FILES`, `CAUSE_COLUMNS`, `SEASON_ORDER`; string `carrier_code`; int `CHUNK_SIZE`; tuple returned by `AirlineCarrier.summary()`. |
+| 9 | `__str__()` and an operator overload | `AirlineCarrier`: `__str__`, `__len__`, `__lt__` (lets `sorted()` order carriers by on-time %). `DelayPatterns`: `__str__`, `__len__`. |
+| 10 | Docstrings, header info and comments | Every module opens with a header docstring (module, project, course, authors, description). Every class and function has a docstring, and the code has comments explaining each step. |
+| 11 | `__name__` | `data_loader.py`, `airline_carrier.py` and `delay_patterns.py` each have an `if __name__ == "__main__":` demo block. |
+
+### Part 2 (4 required, 5 used)
+
+| Requirement | Where it is met |
+|---|---|
+| List comprehension | Missing-column checks in `clean_chunk()`, `AirlineCarrier.add_flights()` and `DelayPatterns.add_flights()`; `codes` and `on_time` lists in `plot_carrier_ranking()`. (`AirlineCarrier.monthly_on_time()` also uses a dict comprehension.) |
+| Built-in module | `pathlib` in `data_loader.py` (`Path(...).is_file()` checks each data file); `calendar` in `delay_patterns.py` for month names. |
+| Generator | `stream_flight_chunks()` yields one cleaned data chunk at a time, so the full year (about 7 million rows) is never held in memory. |
+| Lambda | `DelayPatterns.rank_carriers()` uses `sorted(..., key=lambda carrier: ...)` to rank carriers by on-time % or by average delay. |
+| Set operations | `DelayPatterns.carriers_in_all_months()` uses `set.intersection()` to find the airlines that flew in every month. |
