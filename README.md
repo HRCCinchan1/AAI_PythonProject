@@ -1,8 +1,34 @@
-# AAI_PythonProject
-Python class project
+# Flight Delay and Airline Carrier Performance Analyzer
 
-# Stuent IDs:
-Cinchan Harikrishna ()
+AAI 551 group project. It reads every U.S. domestic flight reported to the Bureau of Transportation Statistics in 2025 (about 7 million flights) and compares how the airlines performed: which carriers arrive on time most often, how delays change by month and season, and what causes the delay minutes.
+
+## Team
+
+| Name | Stevens email | Stevens ID |
+|---|---|---|
+| Cinchan Harikrishna | [email] | [ID] |
+| Ryan Grigoletto | [email] | [ID] |
+
+## Video
+
+[YouTube link (unlisted)]
+
+## File Structure
+
+```
+AAI_PythonProject/
+├── data/raw/2025_01.zip … 2025_12.zip   BTS on-time data, one zip per month
+├── data_loader.py       Checks the data files exist, streams them in chunks, cleans each chunk
+├── airline_carrier.py   AirlineCarrier class: one airline's flights, on-time %, delays and causes
+├── delay_patterns.py    DelayPatterns class: holds every AirlineCarrier, ranks carriers,
+│                        monthly/seasonal/cause analysis and charts
+├── main.ipynb           Runs the full analysis on all of 2025 with tables and charts
+├── tests/
+│   └── test_analyzer.py pytest tests
+├── conftest.py          Lets pytest import the project modules
+├── requirements.txt     Python libraries
+└── README.md
+```
 
 ## Environment
 
@@ -27,7 +53,7 @@ Cinchan Harikrishna ()
 1. Install Python 3.12 from https://www.python.org/downloads/ if it is not already installed.
 2. Open Terminal and clone the repository:
    ```
-   git clone https://github.com/<your-username>/AAI_PythonProject.git
+   git clone https://github.com/HRCCinchan1/AAI_PythonProject.git
    cd AAI_PythonProject
    ```
 3. Create and activate a virtual environment:
@@ -49,7 +75,7 @@ Cinchan Harikrishna ()
 1. Install Python 3.12 from https://www.python.org/downloads/. During installation, check **"Add Python to PATH"**.
 2. Open Command Prompt and clone the repository:
    ```
-   git clone https://github.com/<your-username>/AAI_PythonProject.git
+   git clone https://github.com/HRCCinchan1/AAI_PythonProject.git
    cd AAI_PythonProject
    ```
 3. Create and activate a virtual environment:
@@ -65,6 +91,24 @@ Cinchan Harikrishna ()
    ```
    python -m ipykernel install --user --name aai_pythonproject --display-name "Python 3.12 (AAI_PythonProject)"
    ```
+
+## How to Run
+
+Do the setup above once, then from the project folder with the virtual environment active:
+
+1. **Run the analysis notebook:** open `main.ipynb` in VS Code (or run `jupyter notebook main.ipynb`), choose the kernel **Python 3.12 (AAI_PythonProject)**, then **Restart** and **Run All**. Loading all 12 months takes under a minute.
+2. **Run the tests:**
+   ```
+   python -m pytest
+   ```
+3. **Optional, try each module on its own** (each one has a small demo):
+   ```
+   python data_loader.py
+   python airline_carrier.py
+   python delay_patterns.py
+   ```
+
+Run these from the project folder, because the data paths (`data/raw/...`) are relative to it.
 
 ## Requirements Mapping
 
@@ -95,3 +139,8 @@ Where each course requirement is met in the code.
 | Generator | `stream_flight_chunks()` yields one cleaned data chunk at a time, so the full year (about 7 million rows) is never held in memory. |
 | Lambda | `DelayPatterns.rank_carriers()` uses `sorted(..., key=lambda carrier: ...)` to rank carriers by on-time % or by average delay. |
 | Set operations | `DelayPatterns.carriers_in_all_months()` uses `set.intersection()` to find the airlines that flew in every month. |
+
+## Contributions
+
+- **Cinchan Harikrishna:** repository and environment setup, data download, `data_loader.py` (file checks, chunk generator, cleaning, error handling), `airline_carrier.py` (`AirlineCarrier` class), [tests / notebook / video].
+- **Ryan Grigoletto:** `delay_patterns.py` (`DelayPatterns` class: carrier rankings, monthly and seasonal summaries, delay-cause breakdown, charts), ranking-order test, [notebook / README / video].
