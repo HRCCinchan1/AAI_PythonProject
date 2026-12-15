@@ -11,7 +11,7 @@ AAI 551 group project. It reads every U.S. domestic flight reported to the Burea
 
 ## Video
 
-[YouTube link (unlisted)]
+Cinchan is producing the project video. The unlisted YouTube link will be added after upload.
 
 ## File Structure
 
@@ -142,5 +142,5 @@ Where each course requirement is met in the code.
 
 ## Contributions
 
-- **Cinchan Harikrishna:** repository and environment setup, data download, `data_loader.py` (file checks, chunk generator, cleaning, error handling), `airline_carrier.py` (`AirlineCarrier` class), [tests / notebook / video].
-- **Ryan Grigoletto:** `delay_patterns.py` (`DelayPatterns` class: carrier rankings, monthly and seasonal summaries, delay-cause breakdown, charts), ranking-order test, [notebook / README / video].
+- **Cinchan Harikrishna:** repository and environment setup, BTS data download, `data_loader.py` (file checks, chunk generator, cleaning, error handling), and `airline_carrier.py` (`AirlineCarrier` class). Cinchan is producing the project video.
+- **Ryan Grigoletto:** `delay_patterns.py` (`DelayPatterns` class, rankings, trends, delay causes, and charts), the full-year `main.ipynb` workflow, `tests/test_analyzer.py`, and the README setup and requirements documentation.
