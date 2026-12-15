@@ -6,7 +6,7 @@ AAI 551 group project. It reads every U.S. domestic flight reported to the Burea
 
 | Name | Stevens email | Stevens ID |
 |---|---|---|
-| Cinchan Harikrishna | [email] | [ID] |
+| Cinchan Harikrishna | charikri@stevens.edu | 20052514 |
 | Ryan Grigoletto | rgrigole@stevens.edu | 10479058 |
 
 ## Video
