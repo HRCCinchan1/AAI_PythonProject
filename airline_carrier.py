@@ -17,6 +17,23 @@ CAUSE_COLUMNS: tuple[str, ...] = (
     "LATE_AIRCRAFT_DELAY",
 )
 
+CARRIER_NAMES: dict[str, str] = {
+    "AA": "American Airlines",
+    "AS": "Alaska Airlines",
+    "B6": "JetBlue Airways",
+    "DL": "Delta Air Lines",
+    "F9": "Frontier Airlines",
+    "G4": "Allegiant Air",
+    "HA": "Hawaiian Airlines",
+    "MQ": "Envoy Air",
+    "NK": "Spirit Airlines",
+    "OH": "PSA Airlines",
+    "OO": "SkyWest Airlines",
+    "UA": "United Airlines",
+    "WN": "Southwest Airlines",
+    "YX": "Republic Airways",
+}
+
 REQUIRED_FLIGHT_COLUMNS: tuple[str, ...] = (
     "OP_UNIQUE_CARRIER",
     "MONTH",
@@ -50,6 +67,7 @@ class AirlineCarrier:
             )
 
         self.carrier_code: str = carrier_code.strip().upper()
+        self.name: str = CARRIER_NAMES.get(self.carrier_code, self.carrier_code)
 
         # Overall flight and delay counters
         self.total_flights: int = 0
@@ -251,7 +269,7 @@ class AirlineCarrier:
         """
 
         return (
-            f"{self.carrier_code} | {self.total_flights:,} flights | "
+            f"{self.name} ({self.carrier_code}) | {self.total_flights:,} flights | "
             f"{self.on_time_percentage():.2f}% on time | "
             f"avg delay {self.average_arrival_delay():.2f} min"
         )
