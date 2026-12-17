@@ -19,7 +19,7 @@ AAI 551 group project
 
 ## Video
 
-YouTube (unlisted): < >
+YouTube (unlisted): <https://youtu.be/GSB_TFi5TpM >
 
 A 3–4 minute video including a project pitch, and a live demon of the program running.
 
