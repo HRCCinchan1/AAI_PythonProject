@@ -17,7 +17,7 @@ AAI 551 group project
 | Cinchan Harikrishna | charikri@stevens.edu | 20052514 |
 | Ryan Grigoletto | rgrigole@stevens.edu | 10479058 |
 
-## Video
+## Project Video
 
 YouTube (unlisted): <https://youtu.be/GSB_TFi5TpM >
 
