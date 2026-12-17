@@ -62,19 +62,19 @@ def verify_file_exists(file_path: Path) -> None:
 
 def clean_chunk(df: pd.DataFrame) -> pd.DataFrame:
     """
-    Input:
-        df (pd.DataFrame): A single raw DataFrame chunk read from a flight CSV.
-
-    Output:
-        pd.DataFrame: A cleaned copy of the chunk with numeric columns coerced
-        and rows missing an airline code removed. Raises ValueError if required
-        columns are missing.
-
     Purpose:
         Verifies required columns exist, converts configured numeric columns
         with pd.to_numeric(..., errors="coerce") so invalid values or blank
         fields (such as cancelled flight delays or unset delay causes) become NaN,
-        and drops rows missing an airline identifier.
+        and drops rows missing an airline identifier
+
+    Input:
+        df (pd.DataFrame): A single raw DataFrame chunk read from a flight CSV
+
+    Output:
+        pd.DataFrame: A cleaned copy of the chunk with numeric columns coerced
+        and rows missing an airline code removed. Raises ValueError if required
+        columns are missing
     """
     required_cols = [AIRLINE_COL, *NUMERIC_COLUMNS]
     missing_cols = [col for col in required_cols if col not in df.columns]
@@ -102,25 +102,20 @@ def stream_flight_chunks(
     file_paths: tuple[Path, ...] = DATA_FILES,
     chunk_size: int = CHUNK_SIZE,
 ):
-
-#The NaNs are expected. The delay-cause columns are only filled for flights delayed 15+ minutes; rows 0–3 were on time, 
-# and row 4 was delayed, so it has values, which matters for AirlineCarrier. 
-#pandas .sum() skips NaN automatically, so the cause totals will still be correct
-
     """
     Purpose:
         Iterates over each zip file, verifies it exists, reads it in chunks via
         pd.read_csv(..., compression="zip", chunksize=..., low_memory=False),
         cleans each chunk with clean_chunk(), and yields the result while
-        wrapping read/cleaning errors in a clear RuntimeError.
+        wrapping read/cleaning errors in a clear RuntimeError
         
     Input:
         file_paths (tuple[Path, ...]): Tuple of zip archive paths to process.
-        chunk_size (int): Number of rows to read per chunk.
+        chunk_size (int): Number of rows to read per chunk
 
     Output:
         Generator yielding cleaned pandas DataFrame chunks one at a time.
-        Raises RuntimeError if reading or cleaning a file fails.
+        Raises RuntimeError if reading or cleaning a file fails
     """
     for file_path in file_paths:
         verify_file_exists(file_path)

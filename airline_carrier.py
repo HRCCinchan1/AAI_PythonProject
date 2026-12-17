@@ -51,14 +51,14 @@ class AirlineCarrier:
         """
         Purpose: Validates and normalizes the carrier code (stripped and uppercased) and
         initializes all numeric counters, cause totals, and monthly tracking
-        structures to zero/empty defaults.
+        structures to zero/empty defaults
 
         Input:
-            carrier_code (str): Airline carrier identifier (e.g., "DL" or " aa ").
+            carrier_code (str): Airline carrier identifier (e.g., "DL" or " aa ")
 
         Output:
-            None. Initializes tracking counters and dictionaries for the carrier.
-            Raises ValueError if carrier_code is not a non-empty string.
+            None. Initializes tracking counters and dictionaries for the carrier
+            Raises ValueError if carrier_code is not a non-empty string
 
         """
         if not isinstance(carrier_code, str) or not carrier_code.strip():
@@ -97,12 +97,12 @@ class AirlineCarrier:
 
         Input:
             chunk (pd.DataFrame): A DataFrame chunk of flight records (typically
-            yielded by stream_flight_chunks()).
+            yielded by stream_flight_chunks())
 
         Output:
             None. Updates the carrier's flight counts, status counts, arrival
             delay totals, delay cause totals, and monthly counts in place.
-            Raises KeyError if any required column is missing from chunk.
+            Raises KeyError if any required column is missing from chunk
 
         """
         # 1. Check that all required columns exist in the chunk
@@ -162,16 +162,17 @@ class AirlineCarrier:
 
     def on_time_percentage(self) -> float:
         """
+        Edge cases & Purpose:
+            Divides self.on_time by self.completed and multiplies by 100. If
+            self.completed is 0, returns 0.0 to avoid division by zero
+
         Input:
-            None.
+            None
 
         Output:
             float: Percentage of completed flights that arrived on time
-                (0.0 to 100.0).
+                (0.0 to 100.0)
 
-        Edge cases & Purpose:
-            Divides self.on_time by self.completed and multiplies by 100. If
-            self.completed is 0, returns 0.0 to avoid division by zero.
         """
         if self.completed == 0:
             return 0.0
@@ -179,16 +180,17 @@ class AirlineCarrier:
 
     def average_arrival_delay(self) -> float:
         """
-        Input:
-            None.
-
-        Output:
-            float: Mean arrival delay across recorded completed flights.
-
         Edge cases & Purpose: 
             Divides self.arrival_delay_sum by self.arrival_delay_count. If
             self.arrival_delay_count is 0, returns 0.0 to avoid division by
-            zero.
+            zero
+
+        Input:
+            None
+
+        Output:
+            float: Mean arrival delay across recorded completed flights
+
         """
         if self.arrival_delay_count == 0:
             return 0.0
@@ -196,34 +198,36 @@ class AirlineCarrier:
 
     def delay_cause_totals(self) -> dict[str, float]:
         """
-        Input:
-            None.
-
-        Output:
-            dict[str, float]: Shallow copy mapping each delay cause column to its
-                accumulated total.
-
         Edge cases & Purpose:
             Returns a new dict via dict(self.cause_totals) so callers cannot
             mutate internal state directly. If no delay-cause values were added,
-            returns each cause mapped to 0.
+            returns each cause mapped to 0
+
+        Input:
+            None
+
+        Output:
+            dict[str, float]: Shallow copy mapping each delay cause column to its
+                accumulated total
+
         """
         return dict(self.cause_totals)
 
     def monthly_on_time(self) -> dict[int, float]:
         """
-        Input:
-            None.
-
-        Output:
-            dict[int, float]: Mapping of month number to on-time percentage
-                for months with at least one completed flight.
-
         Edge cases & Purpose:
             Uses a dictionary comprehension over self.monthly_counts (where
             values are [completed, on_time]) and skips any month whose
             completed count is 0 to prevent division by zero. Returns an empty
-            dict if no monthly counts have been recorded.
+            dict if no monthly counts have been recorded
+
+        Input:
+            None
+
+        Output:
+            dict[int, float]: Mapping of month number to on-time percentage
+                for months with at least one completed flight
+
         """
         return {
             month: (counts[1] / counts[0]) * 100
@@ -233,18 +237,19 @@ class AirlineCarrier:
 
     def summary(self) -> tuple[str, int, float, float]:
         """
+        Edge cases & Purpose:
+            Delegates to on_time_percentage() and average_arrival_delay(), so
+            zero-flight or zero-delay edge cases safely become 0.0 rather than
+            raising ZeroDivisionError
+
         Input:
-            None.
+            None
 
         Output:
             tuple[str, int, float, float]: Tuple of (carrier_code,
                 total_flights, on_time_percentage, average_arrival_delay)
-                with percentages and delays rounded to 2 decimal places.
+                with percentages and delays rounded to 2 decimal places
 
-        Edge cases & Purpose:
-            Delegates to on_time_percentage() and average_arrival_delay(), so
-            zero-flight or zero-delay edge cases safely become 0.0 rather than
-            raising ZeroDivisionError.
         """
         return (
             self.carrier_code,
@@ -258,14 +263,14 @@ class AirlineCarrier:
         Purpose:
             Formats self.carrier_code, self.total_flights (with comma
             separators), self.on_time_percentage(), and
-            self.average_arrival_delay() into a readable summary string.
+            self.average_arrival_delay() into a readable summary string
 
         Input:
-            None.
+            None
 
         Output:
             str: Single-line summary of the carrier code, total flights,
-                on-time percentage, and average arrival delay.
+                on-time percentage, and average arrival delay
         """
 
         return (
@@ -278,13 +283,13 @@ class AirlineCarrier:
     def __len__(self) -> int:
         """
         Purpose:
-            Returns self.total_flights so len(carrier) works natively.
+            Returns self.total_flights so len(carrier) works natively
 
         Input:
-            None.
+            None
 
         Output:
-            int: Total number of flights recorded for this carrier.
+            int: Total number of flights recorded for this carrier
 
         """
         return self.total_flights
@@ -294,15 +299,15 @@ class AirlineCarrier:
         Purpose:
             Compares self.on_time_percentage() < other.on_time_percentage()
             when other is an AirlineCarrier, enabling sorting and ordering
-            comparisons such as sorted(carriers).
+            comparisons such as sorted(carriers)
 
         Input:
-            other (object): Another object to compare against.
+            other (object): Another object to compare against
 
         Output:
             bool: True if this carrier's on-time percentage is strictly less
                 than other's; returns NotImplemented if other is not an
-                AirlineCarrier instance.
+                AirlineCarrier instance
 
         """
         if not isinstance(other, AirlineCarrier):
