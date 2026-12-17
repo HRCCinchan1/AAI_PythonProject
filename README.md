@@ -62,9 +62,10 @@ AAI_PythonProject/
 1. Install Python 3.12 from https://www.python.org/downloads/ if it  not already installed. Check if already there by typing 
    python3.12 --version in terminal 
 
-2. Open Terminal and clone the repository:
+2. Open Terminal and clone the repository,
+    Go to the folder where you want the project to sit in :
    ```
-   Go to the folder where you want the project to sit in
+   
 
    git clone https://github.com/HRCCinchan1/AAI_PythonProject.git
    cd AAI_PythonProject
@@ -81,19 +82,17 @@ AAI_PythonProject/
 5. Register the Jupyter kernel:
    ```
    python -m ipykernel install --user --name aai_pythonproject --display-name "Python 3.12 (AAI_PythonProject)"
-
-   Should get: Installed kernelspec aai_pythonproject in...(project path)
    ```
+   Should get: Installed kernelspec aai_pythonproject in...(project path)
 
 ### Windows
 
 1. Install Python 3.12 from https://www.python.org/downloads/. During installation, check **"Add Python to PATH"**. 
    Check if its already there: py -3.12 --version
 
-2. Open Command Prompt and clone the repository:
+2. Open Terminal and clone the repository,
+   Go to the folder where you want the project to sit in :
    ```
-   Go to the folder where you want the project to sit in
-
    git clone https://github.com/HRCCinchan1/AAI_PythonProject.git
    cd AAI_PythonProject
    ```
@@ -109,9 +108,8 @@ AAI_PythonProject/
 5. Register the Jupyter kernel:
    ```
    python -m ipykernel install --user --name aai_pythonproject --display-name "Python 3.12 (AAI_PythonProject)"
-
-   Should get: Installed kernelspec aai_pythonproject in...(project path)
    ```
+   Should get: Installed kernelspec aai_pythonproject in...(project path)
 
 ## How to Run
 
@@ -142,41 +140,41 @@ Where each course requirement is met in the code for both Part 1 and 2.
 
 | Requirement Part 1 | Where it is met |
 
-| 1 | 2 meaningful well-defined classes with a relationship | `AirlineCarrier` (`airline_carrier.py`) tracks one airline's flights and stats. `DelayPatterns` (`delay_patterns.py`) analyzes all airlines. **Composition:** `DelayPatterns.add_flights()` creates and owns one `AirlineCarrier` per airline in its `carriers` dict. |
+| 1 | 2 meaningful well-defined classes with a relationship | `AirlineCarrier` (`airline_carrier.py`) tracks one airline's flights and stats. `DelayPatterns` (`delay_patterns.py`) analyzes all airlines. **Composition:** `DelayPatterns.add_flights()` creates and owns one `AirlineCarrier` per airline in its `carriers` dict. 
 
-| 2 | 2+ meaningful well-defined functions | `data_loader.py`: `verify_file_exists()`, `clean_chunk()`, `stream_flight_chunks()`. `delay_patterns.py`: `month_to_season()`, `compute_rates()`. |
+| 2 | 2+ meaningful well-defined functions | `data_loader.py`: `verify_file_exists()`, `clean_chunk()`, `stream_flight_chunks()`. `delay_patterns.py`: `month_to_season()`, `compute_rates()`. 
 
-| 3 | 2+ advanced Python libraries | **pandas:** chunked `read_csv()` of the zip files, `groupby()` by month and carrier, summary tables. **numpy:** `DelayPatterns.cause_breakdown()` adds up cause minutes with `np.zeros` and `np.round`. **matplotlib:** `plot_carrier_ranking()`, `plot_monthly_trend()`, `plot_delay_causes()`. |
+| 3 | 2+ advanced Python libraries | **pandas:** chunked `read_csv()` of the zip files, `groupby()` by month and carrier, summary tables. **numpy:** `DelayPatterns.cause_breakdown()` adds up cause minutes with `np.zeros` and `np.round`. **matplotlib:** `plot_carrier_ranking()`, `plot_monthly_trend()`, `plot_delay_causes()`. 
 
-| 4 | 2+ distinct exception handling cases | `FileNotFoundError` in `verify_file_exists()` for a missing data file. `ValueError` in `clean_chunk()` and `DelayPatterns.add_flights()` for missing columns, in `AirlineCarrier.__init__()` for an empty carrier code, and in `rank_carriers()` for no data or an unknown ranking. `KeyError` in `AirlineCarrier.add_flights()` for missing columns. `stream_flight_chunks()` wraps read or cleaning errors in a `RuntimeError`. |
+| 4 | 2+ distinct exception handling cases | `FileNotFoundError` in `verify_file_exists()` for a missing data file. `ValueError` in `clean_chunk()` and `DelayPatterns.add_flights()` for missing columns, in `AirlineCarrier.__init__()` for an empty carrier code, and in `rank_carriers()` for no data or an unknown ranking. `KeyError` in `AirlineCarrier.add_flights()` for missing columns. `stream_flight_chunks()` wraps read or cleaning errors in a `RuntimeError`. 
 
-| 5 | 2+ functional pytest tests | `tests/test_analyzer.py`: carriers are ranked in the correct on-time order; cancelled flights are left out of the delay averages. Run with `python -m pytest`. |
+| 5 | 2+ functional pytest tests | `tests/test_analyzer.py`: carriers are ranked in the correct on-time order; cancelled flights are left out of the delay averages. Run with `python -m pytest`. 
 
-| 6 | Meaningful data I/O | `stream_flight_chunks()` reads the 12 monthly BTS zip files (`data/raw/2025_01.zip` to `2025_12.zip`) with `pd.read_csv(compression="zip", chunksize=...)`. |
+| 6 | Meaningful data I/O | `stream_flight_chunks()` reads the 12 monthly BTS zip files (`data/raw/2025_01.zip` to `2025_12.zip`) with `pd.read_csv(compression="zip", chunksize=...)`. 
 
-| 7 | 2+ loops and 2+ if statements | **Loops:** `stream_flight_chunks()` (each file, then each chunk), `DelayPatterns.add_flights()` (each month, then each carrier), `AirlineCarrier.add_flights()` (each delay cause).   **If statements:** `month_to_season()`, `rank_carriers()`, `AirlineCarrier.on_time_percentage()`, `verify_file_exists()`. |
+| 7 | 2+ loops and 2+ if statements | **Loops:** `stream_flight_chunks()` (each file, then each chunk), `DelayPatterns.add_flights()` (each month, then each carrier), `AirlineCarrier.add_flights()` (each delay cause).   **If statements:** `month_to_season()`, `rank_carriers()`, `AirlineCarrier.on_time_percentage()`, `verify_file_exists()`. 
 
-| 8 | 2+ mutable and 2+ immutable types | **Mutable:** list `NUMERIC_COLUMNS` (`data_loader.py`); dicts `DelayPatterns.carriers` and `monthly_totals`; set per month in `DelayPatterns.month_carriers`. **Immutable:** tuples `DATA_FILES`, `CAUSE_COLUMNS`, `SEASON_ORDER`; string `carrier_code`; int `CHUNK_SIZE`; tuple returned by `AirlineCarrier.summary()`. |
+| 8 | 2+ mutable and 2+ immutable types | **Mutable:** list `NUMERIC_COLUMNS` (`data_loader.py`); dicts `DelayPatterns.carriers` and `monthly_totals`; set per month in `DelayPatterns.month_carriers`. **Immutable:** tuples `DATA_FILES`, `CAUSE_COLUMNS`, `SEASON_ORDER`; string `carrier_code`; int `CHUNK_SIZE`; tuple returned by `AirlineCarrier.summary()`. 
 
-| 9 | `__str__()` and an operator overload | `AirlineCarrier`: `__str__`, `__len__`, `__lt__` (lets `sorted()` order carriers by on-time %). `DelayPatterns`: `__str__`, `__len__`. |
+| 9 | `__str__()` and an operator overload | `AirlineCarrier`: `__str__`, `__len__`, `__lt__` (lets `sorted()` order carriers by on-time %). `DelayPatterns`: `__str__`, `__len__`. 
 
-| 10 | Proper Docstrings, header info and comments | Every module opens with a header docstring (module, project, course, authors, description). Every class and function has a docstring, and the code has comments walking through each step. |
+| 10 | Proper Docstrings, header info and comments | Every module opens with a header docstring (module, project, course, authors, description). Every class and function has a docstring, and the code has comments walking through each step. 
 
-| 11 | `__name__` | `data_loader.py`, `airline_carrier.py` and `delay_patterns.py` each have an `if __name__ == "__main__":` demo block. |
+| 11 | `__name__` | `data_loader.py`, `airline_carrier.py` and `delay_patterns.py` each have an `if __name__ == "__main__":` demo block. 
 
 ### Part 2 (4 required, 5 used)
 
 | Requirement Part 2 | Where it is met |
 
-| 1 | List comprehension | Missing-column checks in `clean_chunk()`, `AirlineCarrier.add_flights()` and `DelayPatterns.add_flights()`; `codes` and `on_time` lists in `plot_carrier_ranking()`. (`AirlineCarrier.monthly_on_time()` also uses a dict comprehension.) |
+| 1 | List comprehension | Missing-column checks in `clean_chunk()`, `AirlineCarrier.add_flights()` and `DelayPatterns.add_flights()`; `codes` and `on_time` lists in `plot_carrier_ranking()`. (`AirlineCarrier.monthly_on_time()` also uses a dict comprehension.) 
 
-| 2 | Built-in module | `pathlib` in `data_loader.py` (`Path(...).is_file()` checks each data file); `calendar` in `delay_patterns.py` for month names. |
+| 2 | Built-in module | `pathlib` in `data_loader.py` (`Path(...).is_file()` checks each data file); `calendar` in `delay_patterns.py` for month names. 
 
-| 3 | Generator | `stream_flight_chunks()` yields one cleaned data chunk at a time, so the full year (about 7 million rows) is never held in memory. |
+| 3 | Generator | `stream_flight_chunks()` yields one cleaned data chunk at a time, so the full year (about 7 million rows) is never held in memory. 
 
-| 4 | Lambda | `DelayPatterns.rank_carriers()` uses `sorted(..., key=lambda carrier: ...)` to rank carriers by on-time % or by average delay. |
+| 4 | Lambda | `DelayPatterns.rank_carriers()` uses `sorted(..., key=lambda carrier: ...)` to rank carriers by on-time % or by average delay. 
 
-| 5 | Set operations | `DelayPatterns.carriers_in_all_months()` uses `set.intersection()` to find the airlines that flew in every month. |
+| 5 | Set operations | `DelayPatterns.carriers_in_all_months()` uses `set.intersection()` to find the airlines that flew in every month. 
 
 ## Contributions
 
